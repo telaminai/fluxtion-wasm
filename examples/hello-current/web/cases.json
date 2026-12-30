@@ -1,0 +1,8 @@
+[
+  {"name":"First trade","input":{"type":"trade","symbol":"EURUSD","qty":100},"sink":{"symbol":"EURUSD","qty":100},"calls":"decode|cleanup|trade|trigger|service|cleanup","error":null},
+  {"name":"No change","input":{"type":"trade","symbol":"EURUSD","qty":100},"sink":{"symbol":"EURUSD","qty":100},"calls":"decode|cleanup|trade|cleanup","error":null},
+  {"name":"Quantity changes","input":{"type":"trade","symbol":"EURUSD","qty":125},"sink":{"symbol":"EURUSD","qty":125},"calls":"decode|cleanup|trade|trigger|service|cleanup","error":null},
+  {"name":"Symbol changes","input":{"type":"trade","symbol":"GBPUSD","qty":125},"sink":{"symbol":"GBPUSD","qty":125},"calls":"decode|cleanup|trade|trigger|service|cleanup","error":null},
+  {"name":"Deliberate failure","input":{"type":"trade","symbol":"GBPUSD","qty":13},"sink":{"symbol":"GBPUSD","qty":125},"calls":"decode|cleanup|trade|trigger|failure-cleanup","error":"IllegalStateException: deliberate trade failure"},
+  {"name":"Next event recovers","input":{"type":"trade","symbol":"GBPUSD","qty":126},"sink":{"symbol":"GBPUSD","qty":126},"calls":"decode|cleanup|trade|trigger|service|cleanup","error":null}
+]

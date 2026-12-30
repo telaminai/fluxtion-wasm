@@ -1,0 +1,34 @@
+/* Copyright 2026 Gregory Higgins / Telamin. SPDX-License-Identifier: Apache-2.0 */
+:root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: #17283c; background: #f3f6f8; line-height: 1.55; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 920px; margin: auto; padding: 48px 24px; }
+header { margin-bottom: 32px; }
+.eyebrow { color: #315c72; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; letter-spacing: -.035em; margin: 16px 0; }
+.intro { max-width: 690px; color: #415266; }
+#status { display: inline-block; padding: 8px 14px; border: 1px solid #b8d2c9; border-radius: 6px; background: #e9f4ef; font-size: .9rem; }
+#status.load-error { background: #fff0ed; border-color: #dfb5ac; }
+section { background: white; border: 1px solid #d9e1e8; border-radius: 12px; padding: 26px; margin: 20px 0; }
+h2 { font-size: 1.1rem; margin: 0 0 18px; }
+form { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .9rem; flex: 1; min-width: 130px; }
+input, button { font: inherit; border: 1px solid #a6b5c3; border-radius: 6px; padding: 10px 13px; min-height: 44px; }
+input { width: 100%; background: white; color: inherit; }
+button { cursor: pointer; background: #153e58; color: white; border-color: #153e58; font-weight: 600; }
+button:hover:not(:disabled) { background: #205a77; }
+button:disabled { cursor: wait; opacity: .55; }
+button.secondary { background: #f3f6f8; border-color: #b8c5d0; color: #24455e; }
+button.secondary:hover:not(:disabled) { background: #e3ecf2; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #be7200; outline-offset: 3px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.note, footer { color: #526174; font-size: .88rem; }
+.section-head { display: flex; justify-content: space-between; gap: 16px; }
+#count { font-size: .85rem; color: #526174; }
+.result { border-top: 1px solid #dce3e9; padding: 20px 0 4px; }
+h3 { margin: 0 0 10px; font-size: 1rem; }
+.failed h3 { color: #913722; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .82rem; line-height: 1.65; background: #f3f6f8; padding: 16px; border-radius: 6px; }
+summary { cursor: pointer; font-weight: 600; font-size: .9rem; padding: 8px 0; }
+footer { margin-top: 30px; }
+@media (max-width: 520px) { main { padding: 26px 16px; } section { padding: 20px 16px; } form button { width: 100%; } }

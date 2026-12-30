@@ -1,14 +1,14 @@
 # Getting started — a Fluxtion event processor in WebAssembly
 
-Run a Fluxtion SEP (Static Event Processor) in the browser, Node, a web worker, or at
-the edge — **deterministic, single-threaded, no server and no AI on the path**, the
-same logic as the JVM. This guide takes you from zero to a SEP running in WASM, driven
-from JavaScript with plain objects.
+Run a Fluxtion SEP (Static Event Processor) in a browser or Node with WebAssembly
+GC. This guide explains the developer pipeline and its JavaScript boundary.
+Other hosts and Java dependencies need their own compatibility checks.
 
-> **Status: in development.** The pipeline below is proven (a generated SEP → TeaVM →
-> WASM-GC runs JVM-identically; the JSON bridge drives any SEP). The *hosted* in-browser
-> compile (a one-click cloud build) is a later stage — this guide is the developer
-> pipeline you run yourself.
+> **Status: in development.** Start with [hello-current](../examples/hello-current):
+> runtime 1.2.0, builder 1.1.0, a committed processor, a browser page and a comparison
+> that asserts six results on JVM and Node, including complete audit text. This is
+> one graph, not a guarantee for all graphs. This guide describes a developer build,
+> not a hosted one-click compilation service.
 
 ---
 
@@ -30,11 +30,16 @@ grid + a Live Order Desk app. Read its source alongside this guide.
 ## 2. Prerequisites
 
 - **Java 21** (TeaVM 0.14.1 requires it) — e.g. `sdk install java 21.0.5-tem`.
-- **A Fluxtion generator** to turn your DSL/graph into a SEP: either the **cloud**
-  (a key in `~/.fluxtion`) or the local **`fluxtion-generator-core`** on the classpath.
-  *Generation always needs a generator — there is no offline-without-a-generator path.*
+- The examples include generated Java, so unchanged builds need **no compiler
+  sign-in**. For a changed graph, generation uses the hosted Fluxtion compiler under
+  your own compiler sign-in. Run
+  `mvn com.telamin.fluxtion:fluxtion-maven-plugin:1.3.5:login` and approve in your
+  browser. See [current compiler sign-in](https://github.com/telaminai/fluxtion#cloud-generation-and-your-compiler-sign-in).
+  The published builder does not include a local generator. Running the generated
+  processor needs no compiler sign-in.
 - **TeaVM 0.14.1** (`targetType=WEBASSEMBLY_GC`) — a Maven plugin, no install.
-- **Node 20+** or a **WASM-GC browser** (recent Chrome/Firefox/Safari) to run it.
+- A Node version or browser with **WebAssembly GC**. Checked with Node **22.18.0 /
+  25.9.0** and Chrome **159**; Node 20 and other hosts were not checked.
 
 ---
 
@@ -42,7 +47,7 @@ grid + a Live Order Desk app. Read its source alongside this guide.
 
 ```
   your DSL / nodes
-        │  generate (cloud key in ~/.fluxtion, or local fluxtion-generator-core)
+        │  generate (compiler sign-in; unchanged examples already include this output)
         ▼
   YourProcessor.java  (the SEP — plain Java, no runtime reflection)
         │  + a JsonHost @JSExport shell (over fluxtion-wasm-bootstrap)
@@ -154,8 +159,10 @@ That's the whole shape: **JSON object in → typed graph → object out.** No be
 TeaVM plugin, two goals: `compile` (`targetType=WEBASSEMBLY_GC`, `mainClass=ExportMain`)
 and **`copy-webassembly-gc-runtime`** (emits `classes.wasm-runtime.js` — the `compile`
 goal does *not*). Then a resources copy of `classes.wasm*` into `web/`. The capabilities
-[`pom.xml`](../examples/capabilities/pom.xml) is the working reference, including
-the `regen`/`fix-validation` profiles for local generation.
+[`pom.xml`](../examples/capabilities/pom.xml) is the older working reference.
+For current versions use [hello-current/pom.xml](../examples/hello-current/pom.xml).
+Its normal build compiles the committed processor; its optional `regenerate`
+profile invokes the compiler after graph changes and needs compiler sign-in.
 
 Serve `web/` over **http** (not `file://`): `cd web && python3 -m http.server 8000`.
 
@@ -163,22 +170,24 @@ Serve `web/` over **http** (not `file://`): `cd web && python3 -m http.server 80
 
 ## 7. Deploy targets
 
-Node / browser / web worker / edge (Cloudflare, Fastly). See
-[`deployment-targets.md`](deployment-targets.md). The runtime feature-detects WASM-GC
-and fails with a clear message on unsupported hosts.
+Node and Chrome are the tested hosts listed above. Web workers and particular
+edge services need their own checks for WASM-GC and host integration. See
+[`deployment-targets.md`](deployment-targets.md) for the design discussion;
+it is not a compatibility matrix. Module loading determines whether the actual
+host can run it; the runtime's preliminary feature check only detects WebAssembly.
 
 ---
 
 ## 8. Honest limits
 
-- **Generation needs a generator** (cloud key or local `fluxtion-generator-core`) —
-  there is no offline-without-a-generator build.
+- **Changed graphs need generation** and your compiler sign-in. Unchanged examples
+  build from their committed generated Java without it.
 - **`@ServiceRegistered` is reflective** — it needs a TeaVM `ReflectionSupplier` (the
   WASM twin of GraalVM `reflect-config`, which the generator already emits for
-  native-image). Without it the reflective scan silently no-ops; use callback-via-event
-  instead.
+  native-image). In the current example, omitting the metadata caused a null-pointer
+  trap. Adapt the supplier's class names and method descriptors to your graph.
 - **Single-threaded** — no ForkJoin / parallel triggers (WASM has no equivalent).
-- **WASM-GC only** — recent browsers / Node 20+; old phones are excluded.
+- **WASM-GC only** — use a compatible host; the checked versions are listed above.
 - **Not benchmarked** — we quote no performance numbers. Use the runtime's `bench()` to
   produce honest, on-device throughput for *your* SEP on *your* device.
 

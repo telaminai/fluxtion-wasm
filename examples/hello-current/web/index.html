@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Copyright 2026 Gregory Higgins / Telamin. SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hello Fluxtion · WebAssembly</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Fluxtion / WebAssembly example</p>
+    <h1>Send a trade. Follow the calls.</h1>
+    <p class="intro">A Java event processor, compiled to WebAssembly and running in this browser.
+      Change a value, repeat it, or send quantity <code>13</code> to see a deliberate failure.</p>
+    <p id="status" role="status">Loading the module…</p>
+  </header>
+  <section aria-labelledby="send-title">
+    <h2 id="send-title">Event in</h2>
+    <form id="trade-form">
+      <label>Symbol<input name="symbol" value="EURUSD" required maxlength="24"></label>
+      <label>Quantity<input name="qty" type="number" value="100" step="1" min="-2147483648" max="2147483647" required></label>
+      <button type="submit" disabled>Send trade</button>
+    </form>
+    <div class="actions">
+      <button id="examples" class="secondary" disabled>Run all six examples</button>
+      <button id="reset" class="secondary" disabled>Reset processor</button>
+    </div>
+    <p class="note">Repeating the same trade skips the trigger and service. A failure keeps the previous sink value;
+      the next valid event still runs. The clock is fixed so the audit can be compared with the JVM.</p>
+  </section>
+  <section aria-labelledby="results-title">
+    <div class="section-head"><h2 id="results-title">Results and audit</h2><span id="count">0 events</span></div>
+    <p id="empty" class="note">Send an event to see the sink value, call order and complete audit record.</p>
+    <div id="results"></div>
+  </section>
+  <footer>Runtime 1.2.0 · Builder 1.1.0 · TeaVM 0.14.1. This example tests one graph; test your own graph on each target.</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

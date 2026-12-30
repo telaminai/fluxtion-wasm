@@ -22,5 +22,6 @@
     <modules>
         <module>bootstrap</module>
         <module>examples/capabilities</module>
+        <module>examples/hello-current</module>
     </modules>
 </project>
