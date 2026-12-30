@@ -17,12 +17,12 @@ jobs:
           java-version: '21'
           distribution: 'adopt'
 
-      # Build the Java host lib + the emitter prototype. The capabilities example
-      # is a TeaVM-GC compile (heavy + needs the wasm toolchain) so it is built on
-      # demand, not on every CI push — the two publishable/unit-tested modules are
-      # what gate a PR here.
-      - name: Build bootstrap + host-emitter
-        run: mvn -B -s .github/settings.xml -pl bootstrap,host-emitter verify
-        env:
-          MAVEN_USERNAME: ${{ secrets.REPSY_USER }}
-          MAVEN_CENTRAL_TOKEN: ${{ secrets.REPSY_PASSWORD }}
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+
+      # Compile the committed processor and compare JVM/WASM results. Public
+      # dependencies need no repository credentials or compiler sign-in.
+      - name: Build bootstrap and check current example
+        run: mvn -B -pl examples/hello-current -am verify
